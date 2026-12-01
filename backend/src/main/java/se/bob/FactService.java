@@ -3,6 +3,7 @@ package se.bob;
 import io.smallrye.common.annotation.Identifier;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.WebApplicationException;
 import se.laz.casual.api.buffer.CasualBuffer;
 import se.laz.casual.api.buffer.ServiceReturn;
 import se.laz.casual.api.buffer.type.OctetBuffer;
@@ -31,7 +32,7 @@ public class FactService {
             ServiceReturn<CasualBuffer> reply = connection.tpcall(SERVICE_NAME, OctetBuffer.of(new byte[0]), Flag.of(AtmiFlags.NOFLAG));
             verifySuccessful(reply);
             return new FactResponse(extractFact(reply));
-        } catch (CasualTimeoutException | CasualGatewayException e) {
+        } catch (WebApplicationException e) {
             throw e;
         } catch (Exception e) {
             throw new CasualGatewayException("Unable to connect to Casual: " + e.getMessage(), e);
